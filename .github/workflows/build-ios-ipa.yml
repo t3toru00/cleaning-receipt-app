@@ -18,12 +18,15 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen & Generate Xcode Project
+      - name: Install XcodeGen Binary & Generate Xcode Project
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
-            brew install xcodegen
+            curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip
+            unzip -qo /tmp/xcodegen.zip -d /tmp
+            /tmp/xcodegen/bin/xcodegen generate
+          else
+            xcodegen generate
           fi
-          xcodegen generate
 
       - name: Build iOS App (Unsigned Release for Sideloadly / AltStore)
         run: |
@@ -40,7 +43,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log || {
-              grep -E "(error:|fatal error:|Signing for)" xcodebuild.log | head -n 15 | while IFS= read -r line; do
+              grep -E "(error:|fatal error:|Signing for)" xcodebuild.log | head -n 20 | while IFS= read -r line; do
                 echo "::error title=XcodeBuild::$line"
               done
               exit 1
@@ -48,9 +51,15 @@ jobs:
 
       - name: Package CleaningReceiptApp.ipa
         run: |
+          APP_PATH=$(find build -name "CleaningReceiptApp.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "::error title=PackageIPA::CleaningReceiptApp.app not found in build output"
+            exit 1
+          fi
           rm -rf Payload CleaningReceiptApp.ipa
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/CleaningReceiptApp.app Payload/
+          cp -R "$APP_PATH" Payload/CleaningReceiptApp.app
+          codesign --force --sign - --timestamp=none Payload/CleaningReceiptApp.app
           zip -qry CleaningReceiptApp.ipa Payload
           ls -lh CleaningReceiptApp.ipa
 

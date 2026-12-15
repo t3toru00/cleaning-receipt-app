@@ -435,7 +435,7 @@ struct ContentView: View {
                     Text("Client Signature")
                     Text(receipt.signatureStrokes.isEmpty ? "Optional on-screen signature" : "Signature captured")
                         .font(.caption)
-                        .foregroundStyle(receipt.signatureStrokes.isEmpty ? .secondary : .green)
+                        .foregroundStyle(receipt.signatureStrokes.isEmpty ? Color.secondary : Color.green)
                 }
 
                 Spacer()
