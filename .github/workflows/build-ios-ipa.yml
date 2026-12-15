@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-ipa:
     name: Compile Unsigned iOS .ipa (for iTunes + Sideloadly)
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
