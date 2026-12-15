@@ -1,5 +1,6 @@
 import SwiftUI
 import MessageUI
+import CoreGraphics
 
 // MARK: - Main Screen (ContentView)
 

@@ -27,16 +27,24 @@ jobs:
 
       - name: Build iOS App (Unsigned Release for Sideloadly / AltStore)
         run: |
+          set -o pipefail
           xcodebuild clean build \
             -project CleaningReceiptApp.xcodeproj \
             -scheme CleaningReceiptApp \
             -configuration Release \
-            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
             -derivedDataPath build \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            AD_HOC_CODE_SIGNING_ALLOWED=YES
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee xcodebuild.log || {
+              grep -E "(error:|fatal error:|Signing for)" xcodebuild.log | head -n 15 | while IFS= read -r line; do
+                echo "::error title=XcodeBuild::$line"
+              done
+              exit 1
+            }
 
       - name: Package CleaningReceiptApp.ipa
         run: |
