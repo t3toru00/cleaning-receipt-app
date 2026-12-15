@@ -1,0 +1,22 @@
+{
+  "name": "Cleaning Receipt — MD Shaikh Siddique",
+  "short_name": "Receipts",
+  "description": "Domestic Cleaning Assistance Services Receipt Generator & Emailer",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F354B",
+  "theme_color": "#0F354B",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

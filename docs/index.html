@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Receipts" />
+  <meta name="theme-color" content="#0F354B" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>Cleaning Receipt — MD Shaikh Siddique</title>
+  <style>
+    :root {
+      --navy: #0F354B;
+      --teal: #184C5E;
+      --teal-light: #1B5666;
+      --gold: #D89F39;
+      --gold-bright: #ECC365;
+      --gold-cream: #FCF4E1;
+      --bg: #F2F4F7;
+      --card: #FFFFFF;
+      --border: #D5DEE4;
+      --ink: #102A36;
+      --muted: #617783;
+      --danger: #D92D20;
+      --success: #15803D;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 20px);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--teal-light), var(--navy));
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(15, 53, 75, 0.18);
+    }
+    .topbar-title { font-weight: 700; font-size: 16px; letter-spacing: 0.2px; }
+    .topbar-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin: 2px 4px 6px 4px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(16, 42, 54, 0.04);
+    }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px; /* 16px prevents iOS Safari auto-zoom on focus */
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FAFCFD;
+      color: var(--ink);
+      appearance: none;
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--teal);
+      background: #FFFFFF;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .segmented button {
+      border: none;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .service-box {
+      background: #F6F9FB;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-dashed {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--teal);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--teal);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--navy);
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .sig-canvas {
+      width: 100%;
+      height: 96px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      touch-action: none;
+    }
+    .preview-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(15, 53, 75, 0.14);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .alert-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .alert-backdrop.show { display: flex; }
+    .alert-box {
+      width: 100%;
+      max-width: 300px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .alert-body { padding: 18px 16px; }
+    .alert-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+    .alert-msg { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .alert-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #007AFF;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <button id="btn-reset" class="topbar-btn" type="button">New</button>
+    <div class="topbar-title">✨ Cleaning Receipt</div>
+    <button id="btn-download-pdf" class="topbar-btn" type="button">PDF</button>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Client Details -->
+    <div>
+      <div class="section-label">Client Details</div>
+      <div class="card">
+        <div class="field">
+          <label>Customer Name (Required)</label>
+          <input id="customerName" type="text" placeholder="e.g. Sarah Thompson" autocomplete="name" />
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label>Customer Email (Required)</label>
+            <span id="emailBadge" class="badge" style="display:none;"></span>
+          </div>
+          <input id="customerEmail" type="email" placeholder="client@example.com" autocomplete="email" autocapitalize="off" />
+        </div>
+        <div class="field">
+          <label>Service Address (Optional)</label>
+          <input id="serviceAddress" type="text" placeholder="Street, Suburb, Postcode" autocomplete="street-address" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Services & Pricing -->
+    <div>
+      <div class="section-label">Services &amp; Rate Breakdown</div>
+      <div class="card">
+        <div class="segmented">
+          <button id="tabHourly" type="button" class="active">Hourly Rate</button>
+          <button id="tabFlat" type="button">Flat Price</button>
+        </div>
+
+        <div class="field">
+          <label>Service Type Preset</label>
+          <select id="presetSelect">
+            <option value="Regular Domestic Cleaning">Regular Domestic Cleaning</option>
+            <option value="Deep / Spring Cleaning">Deep / Spring Cleaning</option>
+            <option value="End of Lease Cleaning">End of Lease Cleaning</option>
+            <option value="Kitchen & Bathroom Cleaning">Kitchen &amp; Bathroom Cleaning</option>
+            <option value="Window & Oven Cleaning">Window &amp; Oven Cleaning</option>
+            <option value="__custom__">Custom Service</option>
+          </select>
+        </div>
+
+        <div id="servicesContainer"></div>
+
+        <button id="btnAddService" type="button" class="btn-dashed">+ Add Another Service Line</button>
+
+        <div class="row-2" style="align-items:center;">
+          <div class="field" style="margin:0;">
+            <label>Agency Fee ($)</label>
+            <input id="agencyFee" type="number" inputmode="decimal" step="0.5" min="0" value="0.00" />
+          </div>
+          <div style="text-align:right;padding-top:14px;">
+            <div style="font-size:11px;color:var(--muted);font-weight:600;">CLIENT CHARGE</div>
+            <div id="clientChargeReadout" style="font-size:20px;font-weight:800;color:var(--navy);">$105.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Dates, Payment & GST -->
+    <div>
+      <div class="section-label">Booking, Payment &amp; GST</div>
+      <div class="card">
+        <div class="row-2 field">
+          <div>
+            <label>Receipt No.</label>
+            <input id="receiptNo" type="text" />
+          </div>
+          <div>
+            <label>Time (Start – Finish)</label>
+            <input id="serviceTime" type="text" placeholder="9:00 AM – 12:00 PM" />
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label>Date Issued</label>
+            <input id="dateIssued" type="date" />
+          </div>
+          <div>
+            <label>Date of Service</label>
+            <input id="dateService" type="date" />
+          </div>
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label>Payment Method</label>
+            <select id="paymentMethod">
+              <option value="Bank transfer" selected>Bank transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label>GST Option</label>
+            <select id="gstOption">
+              <option value="noGST" selected>No GST charged</option>
+              <option value="gstIncluded">GST included (10%)</option>
+              <option value="gstAdded">Add 10% GST</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="otherPaymentWrap" class="field" style="display:none;">
+          <label>Specify Other Payment (e.g. PayID)</label>
+          <input id="otherPayment" type="text" placeholder="PayID" />
+        </div>
+
+        <div class="field">
+          <label>Notes (Optional)</label>
+          <input id="notes" type="text" placeholder="Optional note for client" />
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label style="margin:0;">Client Signature (Sign with Finger)</label>
+            <button id="btnClearSig" type="button" style="border:none;background:none;color:var(--danger);font-size:12px;font-weight:700;cursor:pointer;">Clear</button>
+          </div>
+          <canvas id="sigCanvas" width="600" height="140" class="sig-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Live Visual A4 Receipt Preview (Rendered at 200 DPI) -->
+    <div>
+      <div class="section-label" style="display:flex;justify-content:space-between;">
+        <span>Live Receipt Preview</span>
+        <span id="totalBadge" style="color:var(--navy);font-weight:800;">TOTAL: $105.00</span>
+      </div>
+      <canvas id="receiptCanvas" width="1240" height="1754" class="preview-canvas"></canvas>
+    </div>
+
+    <!-- 5. Send & Export Buttons -->
+    <div class="card">
+      <button id="btnSharePDF" type="button" class="btn-primary">
+        <span>✉</span>
+        <span>Send PDF Receipt (Mail / Share)</span>
+      </button>
+      <button id="btnMailto" type="button" class="btn-secondary">
+        Open Apple Mail with Text Receipt
+      </button>
+    </div>
+
+  </main>
+
+  <!-- iOS Style Alert -->
+  <div id="alertBackdrop" class="alert-backdrop">
+    <div class="alert-box">
+      <div class="alert-body">
+        <div id="alertTitle" class="alert-title">Alert</div>
+        <div id="alertMsg" class="alert-msg"></div>
+      </div>
+      <button id="alertOk" type="button" class="alert-btn">OK</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const state = {
+      pricingMode: 'hourly',
+      items: [{ id: 1, description: 'Regular Domestic Cleaning', hours: '3', rate: '35.00' }],
+      strokes: []
+    };
+    let nextId = 2;
+
+    const $ = (id) => document.getElementById(id);
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function genReceiptNo() {
+      return `REC-${todayISO().replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+    }
+
+    function fmtMoney(n) {
+      return '$' + (Number.isFinite(n) ? n : 0).toFixed(2);
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${p[2]} ${m[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+    }
+
+    function isValidEmail(e) {
+      return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,64}$/i.test(e.trim());
+    }
+
+    function showAlert(title, msg) {
+      $('alertTitle').textContent = title;
+      $('alertMsg').textContent = msg;
+      $('alertBackdrop').classList.add('show');
+    }
+    $('alertOk').addEventListener('click', () => $('alertBackdrop').classList.remove('show'));
+
+    function renderServiceFields() {
+      const box = $('servicesContainer');
+      box.innerHTML = '';
+      state.items.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'service-box';
+
+        const top = document.createElement('div');
+        top.style.display = 'flex';
+        top.style.gap = '8px';
+        top.style.marginBottom = '8px';
+
+        const desc = document.createElement('input');
+        desc.type = 'text';
+        desc.value = item.description;
+        desc.placeholder = 'Service description';
+        desc.addEventListener('input', () => {
+          item.description = desc.value;
+          if (idx === 0) $('presetSelect').value = '__custom__';
+          refreshAll();
+        });
+        top.appendChild(desc);
+
+        if (state.items.length > 1) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '✕';
+          del.style.cssText = 'border:none;background:#FEE2E2;color:#B91C1C;border-radius:8px;padding:0 12px;font-weight:700;';
+          del.addEventListener('click', () => {
+            state.items = state.items.filter((x) => x.id !== item.id);
+            renderServiceFields();
+            refreshAll();
+          });
+          top.appendChild(del);
+        }
+        div.appendChild(top);
+
+        const row = document.createElement('div');
+        if (state.pricingMode === 'hourly') {
+          row.className = 'row-2';
+          row.innerHTML = `
+            <div><label style="font-size:11px;color:var(--muted);font-weight:600;">Hours</label><input data-k="h" type="number" inputmode="decimal" step="0.5" min="0" value="${item.hours}" /></div>
+            <div><label style="font-size:11px;color:var(--muted);font-weight:600;">Hourly Rate ($/hr)</label><input data-k="r" type="number" inputmode="decimal" step="0.5" min="0" value="${item.rate}" /></div>
+          `;
+          const hIn = row.querySelector('[data-k="h"]');
+          const rIn = row.querySelector('[data-k="r"]');
+          hIn.addEventListener('input', () => { item.hours = hIn.value; refreshAll(); });
+          rIn.addEventListener('input', () => { item.rate = rIn.value; refreshAll(); });
+        } else {
+          row.innerHTML = `<label style="font-size:11px;color:var(--muted);font-weight:600;">Price / Amount ($)</label><input data-k="r" type="number" inputmode="decimal" step="1" min="0" value="${item.rate}" />`;
+          const rIn = row.querySelector('[data-k="r"]');
+          rIn.addEventListener('input', () => { item.rate = rIn.value; refreshAll(); });
+        }
+        div.appendChild(row);
+        box.appendChild(div);
+      });
+    }
+
+    function getModel() {
+      const customerName = $('customerName').value.trim();
+      const customerEmail = $('customerEmail').value.trim();
+      const serviceAddress = $('serviceAddress').value.trim();
+      const agencyFee = Math.max(0, parseFloat($('agencyFee').value) || 0);
+      const receiptNo = $('receiptNo').value.trim();
+      const serviceTime = $('serviceTime').value.trim();
+      const dateIssued = $('dateIssued').value;
+      const dateService = $('dateService').value;
+      const paymentMethod = $('paymentMethod').value;
+      const otherPayment = $('otherPayment').value.trim();
+      const gstOption = $('gstOption').value;
+      const notes = $('notes').value.trim();
+
+      let servicesTotal = 0;
+      const rows = [];
+      state.items.forEach((it) => {
+        const d = it.description.trim();
+        const h = Math.max(0, parseFloat(it.hours) || 0);
+        const r = Math.max(0, parseFloat(it.rate) || 0);
+        const amt = state.pricingMode === 'hourly' ? h * r : r;
+        servicesTotal += amt;
+        if (d || amt > 0) {
+          rows.push({
+            description: d || 'Cleaning Service',
+            hours: state.pricingMode === 'hourly' ? String(h) : '—',
+            rate: fmtMoney(r),
+            amount: fmtMoney(amt)
+          });
+        }
+      });
+      if (agencyFee > 0) {
+        rows.push({ description: 'Agency Fee', hours: '—', rate: '—', amount: fmtMoney(agencyFee) });
+      }
+
+      const primaryRate = state.pricingMode === 'hourly' ? Math.max(0, parseFloat(state.items[0]?.rate) || 0) : 0;
+      const clientCharge = servicesTotal + agencyFee;
+      let subtotal = clientCharge, gst = 0, totalPaid = clientCharge;
+      if (gstOption === 'gstIncluded') {
+        gst = clientCharge / 11;
+        subtotal = clientCharge - gst;
+      } else if (gstOption === 'gstAdded') {
+        gst = clientCharge * 0.10;
+        totalPaid = clientCharge + gst;
+      }
+
+      const names = state.items.map((x) => x.description.trim()).filter(Boolean);
+      const serviceSummary = names.length === 0 ? 'Cleaning Service' : names.length === 1 ? names[0] : `${names[0]} + ${names.length - 1} more`;
+
+      return {
+        customerName, customerEmail, serviceAddress, agencyFee, receiptNo,
+        serviceTime, dateIssued, dateService, paymentMethod, otherPayment,
+        gstOption, notes, rows, primaryRate, clientCharge, subtotal, gst, totalPaid,
+        serviceSummary,
+        subject: `Receipt for ${serviceSummary} - MD Shaikh Siddique`
+      };
+    }
+
+    // --- High-DPI A4 Canvas Receipt Renderer (Matches Uploaded PDF 1:1) ---
+    function drawReceiptCanvas(m) {
+      const c = $('receiptCanvas');
+      const ctx = c.getContext('2d');
+      const W = c.width;   // 1240 px
+      const H = c.height;  // 1754 px
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+
+      // 1. Header Gradient
+      const headerH = 320;
+      const grad = ctx.createLinearGradient(0, 0, W, headerH);
+      grad.addColorStop(0, '#1B5666');
+      grad.addColorStop(1, '#0F354B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, headerH);
+
+      // Gold bar
+      ctx.fillStyle = '#D89F39';
+      ctx.fillRect(0, headerH, W, 18);
+
+      // Business Title
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('MD SHAIKH', 72, 108);
+      ctx.fillText('SIDDIQUE', 72, 168);
+
+      ctx.fillStyle = '#ECC365';
+      ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('D O M E S T I C   C L E A N I N G   A S S I S T A N C E   S E R V I C E S', 72, 214);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '400 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('ABN ', 72, 260);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('37 289 792 110', 132, 260);
+
+      // Gold Sparkles + RECEIPT
+      function drawStar(cx, cy, rOut, rIn) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI / 4) - Math.PI / 2;
+          const r = i % 2 === 0 ? rOut : rIn;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ECC365';
+        ctx.fill();
+      }
+      drawStar(1126, 106, 40, 11);
+      drawStar(1062, 128, 22, 6.5);
+      drawStar(1078, 82, 14, 4);
+
+      ctx.fillStyle = '#ECC365';
+      ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('R E C E I P T', W - 72, 212);
+      ctx.textAlign = 'left';
+
+      // Helpers for body fields
+      const padX = 72;
+      const contentW = W - padX * 2;
+      const colW = (contentW - 44) / 2;
+
+      function sectionTitle(txt, y) {
+        ctx.fillStyle = '#D89F39';
+        ctx.font = '800 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillText(txt.split('').join(' '), padX, y);
+      }
+
+      function underlinedField(label, val, x, y, w) {
+        ctx.fillStyle = '#184C5E';
+        ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillText(label, x, y);
+
+        ctx.fillStyle = '#102A36';
+        ctx.font = '500 23px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillText((val || '').slice(0, 62), x, y + 36);
+
+        ctx.fillStyle = '#9EB2BD';
+        ctx.fillRect(x, y + 48, w, 2);
+      }
+
+      function roundRect(x, y, w, h, r, fill, stroke, lineW = 2) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+      }
+
+      // Row 1: Receipt No & Date Issued
+      underlinedField('RECEIPT NO.', m.receiptNo, padX, 392, colW);
+      underlinedField('DATE ISSUED', fmtDate(m.dateIssued), padX + colW + 44, 392, colW);
+
+      // CLIENT
+      sectionTitle('CLIENT', 494);
+      underlinedField('CLIENT NAME', m.customerName, padX, 530, contentW);
+      underlinedField('SERVICE ADDRESS', m.serviceAddress, padX, 612, contentW);
+      underlinedField('DATE OF SERVICE', fmtDate(m.dateService), padX, 694, colW);
+      underlinedField('TIME (START – FINISH)', m.serviceTime, padX + colW + 44, 694, colW);
+
+      // SERVICES PROVIDED Table
+      sectionTitle('SERVICES PROVIDED', 798);
+      const tblY = 818;
+      ctx.fillStyle = '#0F354B';
+      ctx.fillRect(padX, tblY, contentW, 50);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('DESCRIPTION', padX + 20, tblY + 31);
+      ctx.textAlign = 'center';
+      ctx.fillText('HOURS', padX + contentW - 335, tblY + 31);
+      ctx.textAlign = 'right';
+      ctx.fillText('RATE', padX + contentW - 185, tblY + 31);
+      ctx.fillText('AMOUNT', padX + contentW - 20, tblY + 31);
+      ctx.textAlign = 'left';
+
+      const maxRows = Math.min(4, Math.max(3, m.rows.length));
+      for (let i = 0; i < maxRows; i++) {
+        const ry = tblY + 50 + i * 50;
+        ctx.fillStyle = i % 2 === 1 ? '#F2F6F8' : '#FFFFFF';
+        ctx.fillRect(padX, ry, contentW, 50);
+        ctx.fillStyle = '#CBD8DF';
+        ctx.fillRect(padX, ry + 49, contentW, 1.5);
+
+        if (i < m.rows.length) {
+          const r = m.rows[i];
+          ctx.fillStyle = '#102A36';
+          ctx.font = '400 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(r.description.slice(0, 44), padX + 20, ry + 32);
+          ctx.textAlign = 'center';
+          ctx.fillText(r.hours, padX + contentW - 335, ry + 32);
+          ctx.textAlign = 'right';
+          ctx.fillText(r.rate, padX + contentW - 185, ry + 32);
+          ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+          ctx.fillText(r.amount, padX + contentW - 20, ry + 32);
+          ctx.textAlign = 'left';
+        }
+      }
+
+      // RATE BREAKDOWN
+      const rbY = tblY + 50 + maxRows * 50 + 44;
+      sectionTitle('RATE BREAKDOWN', rbY);
+      const cardGap = 22;
+      const cardW = (contentW - cardGap * 2) / 3;
+      const cardY = rbY + 18;
+
+      roundRect(padX, cardY, cardW, 106, 16, '#F2F6F8', '#C6D4DC', 2);
+      roundRect(padX + cardW + cardGap, cardY, cardW, 106, 16, '#F2F6F8', '#C6D4DC', 2);
+      roundRect(padX + (cardW + cardGap) * 2, cardY, cardW, 106, 16, '#FCF4E1', '#D89F39', 3);
+
+      ctx.fillStyle = '#184C5E';
+      ctx.font = '700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('YOUR HOURLY RATE', padX + 24, cardY + 36);
+      ctx.fillText('AGENCY FEE', padX + cardW + cardGap + 24, cardY + 36);
+      ctx.fillStyle = '#102A36';
+      ctx.fillText('CLIENT CHARGE', padX + (cardW + cardGap) * 2 + 24, cardY + 36);
+
+      ctx.fillStyle = '#0F354B';
+      ctx.font = '800 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText(state.pricingMode === 'hourly' ? `$ ${m.primaryRate.toFixed(2)} /hr` : '$ — /hr', padX + 24, cardY + 78);
+      ctx.fillText(`$ ${m.agencyFee.toFixed(2)}`, padX + cardW + cardGap + 24, cardY + 78);
+      ctx.fillText(`$ ${m.clientCharge.toFixed(2)}`, padX + (cardW + cardGap) * 2 + 24, cardY + 78);
+
+      ctx.fillStyle = '#5F7682';
+      ctx.font = '400 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Client charge = hours × your hourly rate + agency fee', padX, cardY + 134);
+
+      // PAYMENT RECEIVED BY & TOTALS BOX
+      const payY = cardY + 184;
+      sectionTitle('PAYMENT RECEIVED BY', payY);
+
+      function drawCheck(x, y, label, checked) {
+        roundRect(x, y - 20, 24, 24, 5, checked ? '#184C5E' : '#FFFFFF', '#184C5E', 2.4);
+        if (checked) {
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x + 5, y - 8);
+          ctx.lineTo(x + 10, y - 3);
+          ctx.lineTo(x + 19, y - 14);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#102A36';
+        ctx.font = '400 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        ctx.fillText(label, x + 36, y);
+      }
+
+      drawCheck(padX, payY + 46, 'Cash', m.paymentMethod === 'Cash');
+      drawCheck(padX + 175, payY + 46, 'Bank transfer', m.paymentMethod === 'Bank transfer');
+      drawCheck(padX, payY + 92, 'Card', m.paymentMethod === 'Card');
+      const otherLabel = m.paymentMethod === 'Other' && m.otherPayment ? `Other: ${m.otherPayment}` : 'Other __________';
+      drawCheck(padX + 175, payY + 92, otherLabel, m.paymentMethod === 'Other');
+      drawCheck(padX, payY + 138, 'No GST charged', m.gstOption === 'noGST');
+      drawCheck(padX + 245, payY + 138, 'GST included', m.gstOption !== 'noGST');
+
+      // Summary Box on right
+      const boxW = 468;
+      const boxX = padX + contentW - boxW;
+      const boxY = payY - 12;
+      roundRect(boxX, boxY, boxW, 192, 16, '#FFFFFF', '#0F354B', 3.5);
+
+      // Gold total fill bottom section
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(boxX + 2, boxY + 116, boxW - 4, 74);
+      ctx.clip();
+      roundRect(boxX, boxY, boxW, 192, 16, '#F8EED3', null);
+      ctx.restore();
+
+      ctx.fillStyle = '#CBD8DF';
+      ctx.fillRect(boxX + 2, boxY + 58, boxW - 4, 1.5);
+      ctx.fillStyle = '#D89F39';
+      ctx.fillRect(boxX + 2, boxY + 115, boxW - 4, 4);
+      roundRect(boxX, boxY, boxW, 192, 16, null, '#0F354B', 3.5);
+
+      ctx.fillStyle = '#102A36';
+      ctx.font = '400 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Subtotal', boxX + 24, boxY + 37);
+      ctx.fillText('GST (if any)', boxX + 24, boxY + 95);
+      ctx.textAlign = 'right';
+      ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText(fmtMoney(m.subtotal), boxX + boxW - 24, boxY + 37);
+      ctx.fillText(fmtMoney(m.gst), boxX + boxW - 24, boxY + 95);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0F354B';
+      ctx.font = '800 25px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('TOTAL PAID', boxX + 24, boxY + 163);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtMoney(m.totalPaid), boxX + boxW - 24, boxY + 163);
+      ctx.textAlign = 'left';
+
+      // NOTES & CLIENT SIGNATURE
+      const noteY = payY + 188;
+      underlinedField('NOTES', m.notes, padX, noteY, colW);
+
+      const sigX = padX + colW + 44;
+      ctx.fillStyle = '#184C5E';
+      ctx.font = '700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('CLIENT SIGNATURE', sigX, noteY);
+      ctx.fillStyle = '#9EB2BD';
+      ctx.fillRect(sigX, noteY + 48, colW, 2);
+
+      // Draw captured signature strokes onto receipt
+      const allStrokes = activeStroke.length ? [...state.strokes, activeStroke] : state.strokes;
+      ctx.strokeStyle = '#0F354B';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      allStrokes.forEach((st) => {
+        if (!st.length) return;
+        ctx.beginPath();
+        ctx.moveTo(sigX + st[0].x * colW, (noteY + 6) + st[0].y * 40);
+        for (let i = 1; i < st.length; i++) {
+          ctx.lineTo(sigX + st[i].x * colW, (noteY + 6) + st[i].y * 40);
+        }
+        ctx.stroke();
+      });
+
+      // Footer Banner
+      const footH = 114;
+      ctx.fillStyle = '#0F354B';
+      ctx.fillRect(0, H - footH, W, footH);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ECC365';
+      ctx.font = '600 23px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Thank you for trusting me with your home.', W / 2, H - 64);
+      ctx.fillStyle = '#9EB6C4';
+      ctx.font = '400 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+      ctx.fillText('Keep this receipt for your records.', W / 2, H - 32);
+      ctx.textAlign = 'left';
+    }
+
+    // --- Pure Vanilla JS Spec-Compliant PDF 1.4 Encoder (Zero Dependencies) ---
+    function generatePDFBlobFromCanvas() {
+      const canvas = $('receiptCanvas');
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+      const b64 = dataUrl.split(',')[1];
+      const bin = atob(b64);
+      const jpegBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+
+      const enc = new TextEncoder();
+      const chunks = [];
+      const offsets = [0]; // index 0 reserved for free entry
+      let byteLen = 0;
+
+      function pushStr(s) {
+        const b = enc.encode(s);
+        chunks.push(b);
+        byteLen += b.length;
+      }
+      function pushBytes(b) {
+        chunks.push(b);
+        byteLen += b.length;
+      }
+
+      pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+      // 1: Catalog
+      offsets.push(byteLen);
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // 2: Pages
+      offsets.push(byteLen);
+      pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+      // 3: Page (A4 595.28 x 841.89 pt)
+      offsets.push(byteLen);
+      pushStr('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
+
+      // 4: Content Stream
+      const streamCmd = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+      offsets.push(byteLen);
+      pushStr(`4 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}\nendstream\nendobj\n`);
+
+      // 5: Image XObject (DCTDecode raw baseline JPEG)
+      offsets.push(byteLen);
+      pushStr(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      pushBytes(jpegBytes);
+      pushStr('\nendstream\nendobj\n');
+
+      // Cross-reference table (exact 20-byte entries)
+      const xrefStart = byteLen;
+      pushStr('xref\n0 6\n0000000000 65535 f \n');
+      for (let i = 1; i <= 5; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    // --- Signature Touch/Pointer Handling ---
+    const sigCanvas = $('sigCanvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    let isDrawing = false;
+    let activeStroke = [];
+
+    function drawSigBox() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      sigCtx.strokeStyle = '#CBD8DF';
+      sigCtx.lineWidth = 1.5;
+      sigCtx.beginPath();
+      sigCtx.moveTo(24, sigCanvas.height - 26);
+      sigCtx.lineTo(sigCanvas.width - 24, sigCanvas.height - 26);
+      sigCtx.stroke();
+
+      const strokes = activeStroke.length ? [...state.strokes, activeStroke] : state.strokes;
+      sigCtx.strokeStyle = '#0F354B';
+      sigCtx.lineWidth = 3.5;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      strokes.forEach((st) => {
+        if (!st.length) return;
+        sigCtx.beginPath();
+        sigCtx.moveTo(st[0].x * sigCanvas.width, st[0].y * sigCanvas.height);
+        for (let i = 1; i < st.length; i++) {
+          sigCtx.lineTo(st[i].x * sigCanvas.width, st[i].y * sigCanvas.height);
+        }
+        sigCtx.stroke();
+      });
+    }
+
+    function sigNorm(e) {
+      const r = sigCanvas.getBoundingClientRect();
+      return {
+        x: Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1),
+        y: Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1)
+      };
+    }
+
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      sigCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      activeStroke = [sigNorm(e)];
+      drawSigBox();
+      drawReceiptCanvas(getModel());
+    });
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      activeStroke.push(sigNorm(e));
+      drawSigBox();
+      drawReceiptCanvas(getModel());
+    });
+    function finishSig() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (activeStroke.length) {
+        state.strokes.push(activeStroke);
+        activeStroke = [];
+      }
+      drawSigBox();
+      drawReceiptCanvas(getModel());
+    }
+    sigCanvas.addEventListener('pointerup', finishSig);
+    sigCanvas.addEventListener('pointercancel', finishSig);
+
+    $('btnClearSig').addEventListener('click', () => {
+      state.strokes = [];
+      activeStroke = [];
+      drawSigBox();
+      refreshAll();
+    });
+
+    function refreshAll() {
+      const m = getModel();
+      $('otherPaymentWrap').style.display = m.paymentMethod === 'Other' ? 'block' : 'none';
+      $('clientChargeReadout').textContent = fmtMoney(m.clientCharge);
+      $('totalBadge').textContent = `TOTAL: ${fmtMoney(m.totalPaid)}`;
+
+      const badge = $('emailBadge');
+      if (!m.customerEmail) {
+        badge.style.display = 'none';
+      } else if (isValidEmail(m.customerEmail)) {
+        badge.style.display = 'inline-block';
+        badge.textContent = '✓ Valid';
+        badge.style.background = '#DCFCE7';
+        badge.style.color = '#15803D';
+      } else {
+        badge.style.display = 'inline-block';
+        badge.textContent = 'Invalid Format';
+        badge.style.background = '#FEF3C7';
+        badge.style.color = '#B45309';
+      }
+
+      drawReceiptCanvas(m);
+    }
+
+    function validateBeforeSend(m) {
+      if (!m.customerName) {
+        showAlert('Check Receipt Details', "Please enter the customer's name before sending.");
+        return false;
+      }
+      if (!m.customerEmail) {
+        showAlert('Check Receipt Details', "Please enter the customer's email address.");
+        return false;
+      }
+      if (!isValidEmail(m.customerEmail)) {
+        showAlert('Invalid Email', `“${m.customerEmail}” doesn't look like a valid email address.`);
+        return false;
+      }
+      if (m.totalPaid <= 0) {
+        showAlert('Check Price', 'Please enter a valid rate or amount greater than $0.00.');
+        return false;
+      }
+      return true;
+    }
+
+    function buildPlainText(m) {
+      const lines = m.rows.map((r) =>
+        r.hours !== '—' ? `• ${r.description}: ${r.hours} hrs @ ${r.rate}/hr = ${r.amount}` : `• ${r.description}: ${r.amount}`
+      ).join('\n');
+      return [
+        'MD SHAIKH SIDDIQUE',
+        'DOMESTIC CLEANING ASSISTANCE SERVICES',
+        'ABN 37 289 792 110',
+        '----------------------------------------',
+        `Receipt No.: ${m.receiptNo}`,
+        `Date Issued: ${fmtDate(m.dateIssued)}`,
+        `Client Name: ${m.customerName}`,
+        m.serviceAddress ? `Service Address: ${m.serviceAddress}` : null,
+        `Date of Service: ${fmtDate(m.dateService)}${m.serviceTime ? ' (' + m.serviceTime + ')' : ''}`,
+        '',
+        'Services Provided:',
+        lines,
+        '',
+        `Payment Received By: ${m.paymentMethod}${m.paymentMethod === 'Other' && m.otherPayment ? ' (' + m.otherPayment + ')' : ''}`,
+        `Subtotal: ${fmtMoney(m.subtotal)}`,
+        `GST: ${fmtMoney(m.gst)}`,
+        `TOTAL PAID: ${fmtMoney(m.totalPaid)}`,
+        m.notes ? `\nNotes: ${m.notes}` : null,
+        '',
+        'Thank you for trusting me with your home.',
+        'Keep this receipt for your records.'
+      ].filter((x) => x !== null).join('\n');
+    }
+
+    // Share / Email PDF via iOS Share Sheet (or download fallback)
+    $('btnSharePDF').addEventListener('click', async () => {
+      const m = getModel();
+      if (!validateBeforeSend(m)) return;
+
+      const pdfBlob = generatePDFBlobFromCanvas();
+      const fileName = `Receipt-${(m.receiptNo || 'Receipt').replace(/[^A-Za-z0-9_-]/g, '-')}.pdf`;
+      const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        try {
+          await navigator.share({
+            files: [pdfFile],
+            title: m.subject,
+            text: `Hi ${m.customerName},\n\nPlease find attached your cleaning receipt (${m.receiptNo}) for ${fmtMoney(m.totalPaid)}.\n\nThank you for trusting me with your home!\nMD Shaikh Siddique`
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback download
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    });
+
+    $('btn-download-pdf').addEventListener('click', () => {
+      const m = getModel();
+      const pdfBlob = generatePDFBlobFromCanvas();
+      const fileName = `Receipt-${(m.receiptNo || 'Receipt').replace(/[^A-Za-z0-9_-]/g, '-')}.pdf`;
+      const url = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    });
+
+    $('btnMailto').addEventListener('click', () => {
+      const m = getModel();
+      if (!validateBeforeSend(m)) return;
+      const body = buildPlainText(m);
+      window.location.href = `mailto:${encodeURIComponent(m.customerEmail)}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`;
+    });
+
+    // Mode tabs & controls
+    $('tabHourly').addEventListener('click', () => {
+      state.pricingMode = 'hourly';
+      $('tabHourly').classList.add('active');
+      $('tabFlat').classList.remove('active');
+      renderServiceFields();
+      refreshAll();
+    });
+    $('tabFlat').addEventListener('click', () => {
+      state.pricingMode = 'flat';
+      $('tabFlat').classList.add('active');
+      $('tabHourly').classList.remove('active');
+      renderServiceFields();
+      refreshAll();
+    });
+
+    $('presetSelect').addEventListener('change', (e) => {
+      if (e.target.value !== '__custom__' && state.items.length > 0) {
+        state.items[0].description = e.target.value;
+        renderServiceFields();
+        refreshAll();
+      }
+    });
+
+    $('btnAddService').addEventListener('click', () => {
+      state.items.push({ id: nextId++, description: '', hours: '1', rate: state.items[0]?.rate || '35.00' });
+      renderServiceFields();
+      refreshAll();
+    });
+
+    $('btn-reset').addEventListener('click', () => {
+      $('customerName').value = '';
+      $('customerEmail').value = '';
+      $('serviceAddress').value = '';
+      $('agencyFee').value = '0.00';
+      $('receiptNo').value = genReceiptNo();
+      $('serviceTime').value = '';
+      $('dateIssued').value = todayISO();
+      $('dateService').value = todayISO();
+      $('paymentMethod').value = 'Bank transfer';
+      $('otherPayment').value = '';
+      $('gstOption').value = 'noGST';
+      $('notes').value = '';
+      $('presetSelect').value = 'Regular Domestic Cleaning';
+      state.strokes = [];
+      state.items = [{ id: nextId++, description: 'Regular Domestic Cleaning', hours: '3', rate: '35.00' }];
+      drawSigBox();
+      renderServiceFields();
+      refreshAll();
+    });
+
+    [
+      'customerName','customerEmail','serviceAddress','agencyFee',
+      'receiptNo','serviceTime','dateIssued','dateService',
+      'paymentMethod','otherPayment','gstOption','notes'
+    ].forEach((id) => {
+      $(id).addEventListener('input', refreshAll);
+      $(id).addEventListener('change', refreshAll);
+    });
+
+    // Init
+    $('receiptNo').value = genReceiptNo();
+    $('dateIssued').value = todayISO();
+    $('dateService').value = todayISO();
+    renderServiceFields();
+    drawSigBox();
+    refreshAll();
+  </script>
+</body>
+</html>
